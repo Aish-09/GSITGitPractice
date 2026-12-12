@@ -41,6 +41,7 @@ package selenium_basics;
 
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.Select;
 
 public class Program_frame {
 
@@ -65,5 +66,69 @@ public class Program_frame {
 
 		// Now inside frame1, locate the input with name="username" and type "GSIT".
 		driver.findElement(By.name("username")).sendKeys("GSIT");
+		
+		driver.switchTo().defaultContent(); // To switch back to the page deafultContent
+		
+		/*
+		 * ============================================================================
+		 * INTERVIEW CONCEPT: NESTED / INNER IFRAMES IN SELENIUM WEBDRIVER
+		 * ============================================================================
+		 *
+		 * WHAT:
+		 *   Handling an <iframe> that is nested inside another parent <iframe> (for
+		 *   example, an inner frame inside an outer frame).
+		 *
+		 * WHY:
+		 *   WebDriver can only interact with elements inside the currently active frame
+		 *   context. An element inside an inner frame is not visible from the main
+		 *   page or even from the outer frame until you switch into the inner frame
+		 *   itself.
+		 *
+		 * HOW:
+		 *   Step into the outer frame first (driver.switchTo().frame(outerFrame)),
+		 *   then step into the inner frame (driver.switchTo().frame(innerFrame)).
+		 *   After working inside the inner frame, use parentFrame() to return to the
+		 *   immediate parent frame or defaultContent() to return to the main page.
+		 *
+		 * WHERE:
+		 *   Layered web apps such as enterprise dashboards, embedded checkout/payment
+		 *   sub-widgets inside partner containers, or nested document/editor panes.
+		 * ============================================================================
+		 */
+
+		// Switch context into the outer/parent frame first.
+		WebElement outerFrame = driver.findElement(By.id("outer"));
+		driver.switchTo().frame(outerFrame);
+
+		// Now inside the outer frame, locate and switch into the inner/child frame.
+		WebElement innerFrame = driver.findElement(By.id("inner"));
+		driver.switchTo().frame(innerFrame);
+
+		// Perform actions on elements inside the inner frame.
+		driver.findElement(By.tagName("input")).sendKeys("Hello");
+
+		// Step back one level to the outer frame (or use defaultContent() for root).
+		driver.switchTo().parentFrame();
+		
+		driver.findElement(By.id("input1")).sendKeys("Bye");
+		
+		driver.switchTo().defaultContent();
+		
+		WebElement countryTag = driver.findElement(By.id("country"));
+
+		// Creates a new 'Select' helper object by passing the 'countryTag' WebElement into it.
+		// This unlocks dropdown-specific methods (like selectByVisibleText, selectByValue, getOptions) 
+		// that a regular WebElement does not have.
+		Select countrySelect = new Select(countryTag);
+		countrySelect.selectByValue("china");
+		Thread.sleep(2000);
+		
+		countrySelect.selectByVisibleText("France");
+		Thread.sleep(2000);
+		
+		countrySelect.selectByIndex(14);
+		Thread.sleep(1000);
+		
+		driver.quit();
 	}
 }
